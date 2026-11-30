@@ -15,7 +15,7 @@
 - `app/core/logging.py`, `operational_logging.py`, `langfuse_tracing.py`, `redaction.py`, `error_codes.py`, `exceptions.py`, `execution_context.py`
 - `app/api/request_logging.py`, `app/api/error_handlers.py`
 - `app/services/timeline_runner.py`, `app/services/user_memory_runner.py`, `app/services/app_server_client.py`
-- `docs/observability/filebeat.example.yml`, `scripts/deploy-ec2.sh`
+- `docs/observability/filebeat.example.yml`
 - `tests/core/test_logging.py`, `test_operational_logging.py`, `test_langfuse_tracing.py`, `test_redaction.py`, `test_no_direct_elasticsearch.py`
 
 ## Current Implementation

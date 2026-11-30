@@ -3,9 +3,6 @@ name: Deploy OCI
 # main 머지 → arm64 이미지 빌드(GHCR 공개 패키지) → Tailscale로 OCI host에 접속해 배포를 요청한다(#211).
 # 교체·확인·복귀는 host의 laimory-deploy(Laimory-server의 deploy/oci/deploy)가 끝까지 수행한다. 이 workflow가
 # host에서 할 수 있는 일은 forced command가 허용한 "이 SHA·digest의 ai 이미지 배포" 하나다.
-#
-# AgentCore 배포(deploy-production.yml)와 job·Environment·concurrency를 공유하지 않는다. 공유하면 두 경로가
-# 서로의 자격증명(AWS 배포 역할 / OCI 접속 키)을 얻는다.
 on:
   push:
     branches: [main]

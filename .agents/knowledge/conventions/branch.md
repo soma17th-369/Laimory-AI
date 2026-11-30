@@ -15,14 +15,14 @@
 - `git branch --all`, `.git/config`의 branch tracking
 - 최근 `git log --merges`
 - `.github/ISSUE_TEMPLATE/**`, `.github/pull_request_template.md`
-- `deploy-ec2.yml`·`deploy-production.yml`의 deploy branch trigger
+- `deploy-oci.yml`의 deploy branch trigger
 - `.github/workflows/pr-main-guard.yml`, `docs/github/main-ruleset.example.json`
 
 ## Current Implementation
 
-remote HEAD와 local tracking 기준 기본 개발 branch는 `dev`다. `dev` push는 EC2(개발)로 자동 배포된다.
+remote HEAD와 local tracking 기준 기본 개발 branch는 `dev`다. `dev` push는 배포되지 않는다(dev 환경은 AWS 계정 삭제로 없음).
 
-`main`은 production의 정본이다(#90). `main` push가 `deploy-production.yml`로 AgentCore Runtime에 배포하며, 일반 승격은 `dev`, 긴급 수정은 `hotfix`에서 온 PR만 받는다. `pr-main-guard.yml`이 source 저장소와 이 두 브랜치를 검사하고 ruleset의 required status check가 merge를 막는다. remote `prod` branch도 남아 있지만 어느 workflow도 참조하지 않는다.
+`main`은 production의 정본이다(#90). `main` push가 `deploy-oci.yml`로 OCI prod에 배포하며, 일반 승격은 `dev`, 긴급 수정은 `hotfix`에서 온 PR만 받는다. `pr-main-guard.yml`이 source 저장소와 이 두 브랜치를 검사하고 ruleset의 required status check가 merge를 막는다. remote `prod` branch도 남아 있지만 어느 workflow도 참조하지 않는다.
 
 promotion 흐름은 `feat|fix|refactor/#<issue>` → `dev` → `main`이다. 운영 장애를 즉시 복구할 때만 현재 `main`에서 분기한 공용 `hotfix` 브랜치를 사용해 `hotfix` → `main` PR을 연다.
 
@@ -49,7 +49,6 @@ PR template는 해결 issue를 `Resolves`로 연결하고 작업 사항, DB 영�
 
 - branch naming을 검사하는 CI나 server-side rule은 저장소에 없다.
 - `main` 보호(직접 push 차단·PR 필수·required check)는 GitHub ruleset 설정이라 로컬 파일만으로 확인할 수 없다. 적용 payload는 `docs/github/main-ruleset.example.json`에 있고 절차는 `docs/deploy-production.md`에 있다.
-- 조사 시점 기준 remote에 `main`이 없다. 생성 절차는 `docs/deploy-production.md` §3.1이다.
 - remote `prod` branch의 용도는 확인되지 않았다.
 - `chore`, `docs`, `test` 전용 branch prefix의 충분한 사용 사례는 확인되지 않았다.
 

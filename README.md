@@ -105,12 +105,9 @@ tests/
 Dockerfile                     # EC2/AgentCore 공용 배포 이미지 (non-root, 8080)
 .dockerignore                  # 빌드 컨텍스트 허용 목록
 .github/workflows/
-├── deploy-ec2.yml             # dev push → amd64 이미지 → EC2 자동 배포(개발)
 ├── deploy-oci.yml             # main push → arm64 이미지(GHCR) → OCI prod 무중단 교체(#211)
-├── deploy-production.yml      # main push → 승인 → arm64 이미지 → AgentCore 배포(병행 유지)
-├── rollback-production.yml    # 엔드포인트를 이전 Runtime 버전으로 되돌림(재빌드 없음)
+├── rollback-production.yml    # (AWS 계정 삭제로 사용 불가) 엔드포인트를 이전 Runtime 버전으로 되돌림
 └── pr-main-guard.yml          # main 대상 PR 이 dev 에서 왔는지 검사(필수 check)
-scripts/deploy-ec2.sh          # SSM에서 실행하는 EC2 교체·자동 복구 스크립트
 docs/deploy-production.md      # main→production 승격·배포·롤백과 GitHub·AWS 설정(#90)
 docs/deploy-ec2.md             # EC2(개발) 배포 절차
 docs/deploy-agentcore.md       # AgentCore 컨테이너 계약과 AWS 자원 준비
@@ -366,14 +363,13 @@ AgentCore Runtime 배포 환경에서는 `GET /ping`을 함께 제공합니다.
 
 ## Deploy
 
-기본 운영 경로는 EC2 단일 컨테이너입니다. `dev` 브랜치에 push하면 GitHub Actions가
-`linux/amd64` 이미지를 Amazon ECR에 올리고, Systems Manager로 EC2 컨테이너를
-교체합니다. AgentCore Runtime 배포는 장애가 해소됐을 때 사용할 수동 복구 경로로
-유지합니다.
+`main` push 가 `deploy-oci.yml` 로 OCI prod(사용자 트래픽, arm64, GHCR)에 무중단 배포합니다(#211).
+AWS 계정이 2026-11-29 삭제돼 dev(EC2)·AgentCore 배포 workflow 는 제거했고, dev 배포 환경은 없습니다.
+아래 AWS 절차 문서는 기록으로만 남아 있습니다.
 
-- EC2 자동 배포와 초기 준비: [docs/deploy-ec2.md](docs/deploy-ec2.md)
-- AgentCore 전환 시 사람이 AWS·GitHub에서 해야 하는 작업: [docs/agentcore-cutover-manual.md](docs/agentcore-cutover-manual.md)
-- AgentCore 수동 배포와 롤백: [docs/deploy-agentcore.md](docs/deploy-agentcore.md)
+- EC2 배포 절차(폐기): [docs/deploy-ec2.md](docs/deploy-ec2.md)
+- AgentCore 전환 수동 작업(폐기): [docs/agentcore-cutover-manual.md](docs/agentcore-cutover-manual.md)
+- AgentCore 배포와 롤백(폐기): [docs/deploy-agentcore.md](docs/deploy-agentcore.md)
 
 로컬에서 이미지를 확인하려면:
 
